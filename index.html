@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Стрит-арт и современный урбанизм</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #0a0a0a; 
+            color: #ffffff;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Слой с анимацией рисования */
+        #paintCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            filter: brightness(0.4) blur(1px); 
+            pointer-events: none;
+            /* Плавное исчезновение/появление анимации */
+            transition: opacity 0.5s ease-in-out;
+            opacity: 1;
+        }
+
+        .slide-container {
+            flex-grow: 1;
+            position: relative;
+            z-index: 10; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            background: radial-gradient(circle at center, transparent 0%, rgba(10,10,10,0.4) 100%);
+        }
+
+        .slide {
+            display: none;
+            max-width: 900px;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 5rem; 
+            margin-bottom: 1rem;
+            color: #ff3366;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            filter: drop-shadow(0 0 20px rgba(255,51,102,0.6));
+            font-weight: 900;
+        }
+
+        h2 {
+            font-size: 2.8rem;
+            margin-bottom: 1.5rem;
+            color: #00e5ff;
+        }
+
+        p {
+            font-size: 1.6rem;
+            line-height: 1.6;
+            color: #cccccc;
+        }
+
+        ul {
+            text-align: left;
+            font-size: 1.5rem;
+            line-height: 1.8;
+            color: #cccccc;
+            display: inline-block;
+            margin-top: 1rem;
+        }
+
+        .nav-hint {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.9rem;
+            color: #444;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.98); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Блок с изображениями */
+        .image-block {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 15;
+            position: relative;
+        }
+
+        .slide-img {
+            max-width: 100%;
+            max-height: 400px;
+            filter: drop-shadow(0 0 30px rgba(0, 229, 255, 0.4));
+            border: 2px solid #00e5ff;
+            border-radius: 8px;
+        }
+
+        /* Контейнер для текста и изображений */
+        .content-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            flex-wrap: wrap;
+            width: 100%;
+        }
+
+        .text-block {
+            flex: 1;
+            min-width: 300px;
+            z-index: 15;
+        }
+
+        /* Анимация появления слева */
+        .content-wrapper .image-block:nth-child(1) .slide-img,
+        .slide:nth-child(2) .image-block .slide-img,
+        .slide:nth-child(5) .image-block .slide-img,
+        .slide:nth-child(7) .image-block .slide-img {
+            animation: drawFromLeft 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            clip-path: polygon(0 0, 0% 0%, 0% 100%, 0 100%);
+            animation-fill-mode: both;
+        }
+
+        /* Анимация появления справа */
+        .content-wrapper .image-block:nth-child(2) .slide-img,
+        .slide:nth-child(3) .image-block .slide-img,
+        .slide:nth-child(4) .image-block .slide-img,
+        .slide:nth-child(6) .image-block .slide-img {
+            animation: drawFromRight 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            clip-path: polygon(100% 0, 100% 0%, 100% 100%, 100% 100%);
+            animation-fill-mode: both;
+        }
+
+        /* Эффект рисования слева направо */
+        @keyframes drawFromLeft {
+            0% {
+                opacity: 0;
+                clip-path: polygon(0 0, 0% 0%, 0% 100%, 0 100%);
+                transform: translateX(-100px) scaleY(0.9);
+            }
+            60% {
+                clip-path: polygon(0 0, 100% 0%, 100% 100%, 0 100%);
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 1;
+                clip-path: polygon(0 0, 100% 0%, 100% 100%, 0 100%);
+                transform: translateX(0) scaleY(1);
+            }
+        }
+
+        /* Эффект рисования справа налево */
+        @keyframes drawFromRight {
+            0% {
+                opacity: 0;
+                clip-path: polygon(100% 0, 100% 0%, 100% 100%, 100% 100%);
+                transform: translateX(100px) scaleY(0.9);
+            }
+            60% {
+                clip-path: polygon(0 0, 100% 0%, 100% 100%, 0 100%);
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 1;
+                clip-path: polygon(0 0, 100% 0%, 100% 100%, 0 100%);
+                transform: translateX(0) scaleY(1);
+            }
+        }
+
+        /* Свечение при появлении */
+        .slide.active .slide-img {
+            animation-play-state: running;
+            box-shadow: 0 0 20px rgba(0, 229, 255, 0.6), 
+                        inset 0 0 20px rgba(0, 229, 255, 0.2);
+        }
+
+        /* Дополнительный эффект пульсации */
+        @keyframes pulse {
+            0%, 100% { filter: drop-shadow(0 0 30px rgba(0, 229, 255, 0.4)); }
+            50% { filter: drop-shadow(0 0 50px rgba(255, 51, 102, 0.6)); }
+        }
+
+        .slide.active .slide-img[src*="slide2"],
+        .slide.active .slide-img[src*="slide4"],
+        .slide.active .slide-img[src*="slide6"] {
+            animation: drawFromRight 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                      pulse 3s ease-in-out 1.2s infinite;
+        }
+        
+        .slide.active .slide-img[src*="slide1"],
+        .slide.active .slide-img[src*="slide3"],
+        .slide.active .slide-img[src*="slide5"] {
+            animation: drawFromLeft 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+                      pulse 3s ease-in-out 1.2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="paintCanvas"></canvas>
+
+    <div class="slide-container">
+        <div class="slide active">
+            <h1>Стрит-арт и урбанизм</h1>
+            <p>Искусство, которое живет на улицах</p>
+        </div>
+
+        <div class="slide">
+            <h2>Вандализм или искусство?</h2>
+            <div class="content-wrapper">
+                <div class="text-block">
+                    <ul>
+                        <li>Тэгинг: быстрая подпись (вандализм)</li>
+                        <li>Стрит-арт: концептуальное высказывание</li>
+                        <li>Музеи vs Жэки</li>
+                    </ul>
+                </div>
+                <div class="image-block">
+                    <img src="slide1.jpg" alt="Вандализм или искусство" class="slide-img">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Феномен Бэнкси</h2>
+            <div class="content-wrapper">
+                <div class="image-block">
+                    <img src="slide2.jpg" alt="Banksy" class="slide-img">
+                </div>
+                <div class="text-block">
+                    <ul>
+                        <li>Анонимность как бренд</li>
+                        <li>Социальный манифест в каждом рисунке</li>
+                        <li>Ирония над обществом потребления</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+       <div class="slide">
+            <h2>Аукционный скандал</h2>
+            <div class="content-wrapper">
+                <div class="image-block" style="flex-direction: column;">
+                    <img src="slide3.jpeg" class="slide-img">
+                    <p style="margin-top: 15px; font-style: italic; font-size: 1.2rem;">
+                        «Девочка с шаром» (2018)
+                    </p>
+                </div>
+
+                <div class="text-block">
+                    <ul>
+                        <li>Картина уничтожила себя после продажи</li>
+                        <li>Протест против арт-рынка</li>
+                        <li>Рост стоимости после «уничтожения»</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Из подворотен в галереи</h2>
+            <div class="content-wrapper">
+                <div class="image-block">
+                    <img src="slide4.png" alt="Luxury Street Art" class="slide-img">
+                </div>
+                <div class="text-block">
+                    <ul>
+                        <li>NFT и цифровая дистрибуция</li>
+                        <li>Коллаборации с брендами (Louis Vuitton, Nike)</li>
+                        <li>Стрит-арт как мейнстрим</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Мурализм и облик городов</h2>
+            <div class="content-wrapper">
+                <div class="text-block">
+                    <ul>
+                        <li>Джентрификация промзон (арт-кластеры)</li>
+                        <li>Борьба с «визуальным мусором» серой застройки</li>
+                        <li>Туристическая привлекательность районов</li>
+                    </ul>
+                </div>
+                <div class="image-block">
+                    <img src="slide5.jpg" alt="Muralism" class="slide-img">
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+            <h2>Технологии будущего</h2>
+            <div class="content-wrapper">
+                <div class="image-block">
+                    <img src="slide6.jpg" alt="Future AR Art" class="slide-img">
+                </div>
+                <div class="text-block">
+                    <ul>
+                        <li>AR (дополненная реальность) на стенах</li>
+                        <li>Роботизированная роспись фасадов</li>
+                        <li>Синтез кода и баллончика с краской</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="slide">
+    <div class="content-wrapper" style="flex-direction: column; text-align: center;">
+        <h1>Спасибо за внимание!</h1>
+        
+        <div class="image-block" style="border: none; margin-top: 20px;">
+            <img src="final.gif" alt="Финал" class="slide-img" 
+                 style="border: none; box-shadow: none; max-height: 250px;">
+        </div>
+    </div>
+</div>
+
+    <script>
+        // --- Логика слайдов ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const paintCanvas = document.getElementById('paintCanvas');
+
+        function showSlide(index) {
+            if (index >= 0 && index < slides.length) {
+                slides[currentSlide].classList.remove('active');
+                currentSlide = index;
+                
+                // Перезапускаем анимацию изображений
+                const images = slides[currentSlide].querySelectorAll('.slide-img');
+                images.forEach(img => {
+                    img.style.animation = 'none';
+                    setTimeout(() => {
+                        img.style.animation = '';
+                    }, 10);
+                });
+                
+                slides[currentSlide].classList.add('active');
+
+                // Включаем/отключаем видимость анимации
+                if (currentSlide === 0) {
+                    paintCanvas.style.opacity = '1';
+                } else {
+                    paintCanvas.style.opacity = '0';
+                }
+            }
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'ArrowRight' || e.code === 'Space') {
+                e.preventDefault();
+                showSlide(currentSlide + 1);
+            } else if (e.code === 'ArrowLeft') {
+                showSlide(currentSlide - 1);
+            }
+        });
+
+        // --- Логика анимации баллончика (6 7) ---
+        const canvas = document.getElementById('paintCanvas');
+        const ctx = canvas.getContext('2d');
+        let w, h;
+
+        function resize() {
+            w = canvas.width = window.innerWidth;
+            h = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Точки траектории для "6 7"
+        const points = [
+            // Рисуем 6
+            {x: 0.35, y: 0.3}, {x: 0.3, y: 0.4}, {x: 0.3, y: 0.6}, 
+            {x: 0.35, y: 0.7}, {x: 0.4, y: 0.6}, {x: 0.4, y: 0.5}, {x: 0.3, y: 0.5},
+            // Переход (невидимый)
+            {x: 0.5, y: 0.3, skip: true},
+            // Рисуем 7
+            {x: 0.5, y: 0.3}, {x: 0.65, y: 0.3}, {x: 0.55, y: 0.7}
+        ];
+
+        let pointIdx = 0;
+        let t = 0;
+        let drips = [];
+
+        function draw() {
+            if (pointIdx < points.length - 1) {
+                const p1 = points[pointIdx];
+                const p2 = points[pointIdx + 1];
+
+                if (p2.skip) {
+                    pointIdx++;
+                    t = 0;
+                } else {
+                    const curX = w * (p1.x + (p2.x - p1.x) * t);
+                    const curY = h * (p1.y + (p2.y - p1.y) * t);
+
+                    // Сплошная линия распыления
+                    ctx.fillStyle = '#9900ff';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#9900ff';
+                    
+                    ctx.beginPath();
+                    ctx.arc(curX, curY, 15, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Мелкие брызги
+                    for(let i=0; i<5; i++) {
+                        ctx.beginPath();
+                        ctx.arc(curX + (Math.random()-0.5)*40, curY + (Math.random()-0.5)*40, Math.random()*3, 0, Math.PI*2);
+                        ctx.fill();
+                    }
+
+                    // Подтеки
+                    if (Math.random() > 0.96) {
+                        drips.push({x: curX, y: curY, len: 0, max: Math.random()*150 + 50});
+                    }
+
+                    t += 0.05; 
+                    if (t >= 1) {
+                        t = 0;
+                        pointIdx++;
+                    }
+                }
+            }
+
+            // Отрисовка подтеков
+            drips.forEach(d => {
+                if (d.len < d.max) {
+                    ctx.fillStyle = '#9900ff';
+                    ctx.beginPath();
+                    ctx.arc(d.x, d.y + d.len, 2, 0, Math.PI*2);
+                    ctx.fill();
+                    d.len += 1.5; 
+                }
+            });
+
+            requestAnimationFrame(draw);
+        }
+
+        setTimeout(draw, 500);
+    </script>
+</body>
+</html>
